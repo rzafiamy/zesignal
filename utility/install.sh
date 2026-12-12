@@ -35,19 +35,18 @@ in_node 'SIGNAL_ENV=production pnpm run build:electron --linux dir --config.dire
 say "Installing to $INSTALL_DIR"
 rm -rf "$INSTALL_DIR.new"
 cp -a release/linux-unpacked "$INSTALL_DIR.new"
-# The panel sits beside app.asar; app/zechat_link.main.ts loads it from there.
-cp -a zechat-panel/dist "$INSTALL_DIR.new/resources/zechat-panel"
+# Iraka's panel sits beside app.asar; app/iraka.main.ts loads it from there.
+cp -a iraka-panel "$INSTALL_DIR.new/resources/iraka-panel"
 rm -rf "$INSTALL_DIR"
 mv "$INSTALL_DIR.new" "$INSTALL_DIR"
 
 mkdir -p "$BIN_DIR"
-cat > "$BIN_DIR/zesignal" <<EOF
-#!/bin/sh
-# zesignal launcher, written by $ROOT/utility/install.sh
-export ZESIGNAL_MCP=1 ZESIGNAL_MCP_PORT=$PORT
-exec "$INSTALL_DIR/signal-desktop" "\$@"
-EOF
+# The launcher also answers the Ze Family's commands (sharing, receive, events, open).
+sed -e "s|^APP_DIR=.*|APP_DIR=\"\${ZESIGNAL_APP:-$INSTALL_DIR}\"|" -e "s|7643|$PORT|" utility/launcher.sh > "$BIN_DIR/zesignal"
 chmod 755 "$BIN_DIR/zesignal"
+# Zeshare (who takes what) and Zeevent (nothing due): registered when they are installed.
+if command -v zeshare >/dev/null; then zeshare add zesignal --bin "$BIN_DIR/zesignal" >/dev/null && say "Registered with Zeshare"; fi
+if command -v zeevent >/dev/null; then zeevent add zesignal --bin "$BIN_DIR/zesignal" >/dev/null && say "Registered with Zeevent"; fi
 
 setup_sandbox
 

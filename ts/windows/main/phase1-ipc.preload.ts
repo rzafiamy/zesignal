@@ -18,6 +18,11 @@ import * as Errors from '../../types/errors.std.ts';
 
 import { strictAssert } from '../../util/assert.std.ts';
 import { drop } from '../../util/drop.std.ts';
+import {
+  openConversation,
+  receiveShare,
+  receiveShareError,
+} from '../../zechat/Zeshare.preload.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import { DataReader } from '../../sql/Client.preload.ts';
 import type { WindowsNotificationData } from '../../services/notifications.preload.ts';
@@ -408,6 +413,18 @@ ipc.on('show-sticker-pack', (_event, info) => {
 ipc.on('show-group-via-link', (_event, info) => {
   strictAssert(typeof info.value === 'string', 'Got an invalid value over IPC');
   drop(window.Events.showGroupViaLink?.(info.value));
+});
+
+// zesignal: a Zeshare package, a ze://zesignal/<id> link (app/zeshare.node.ts).
+ipc.on('zesignal:share', (_event, pkg) => {
+  drop(receiveShare(pkg));
+});
+ipc.on('zesignal:share-error', (_event, why) => {
+  drop(receiveShareError(String(why)));
+});
+ipc.on('zesignal:open', (_event, id) => {
+  strictAssert(typeof id === 'string', 'Got an invalid value over IPC');
+  drop(openConversation(id));
 });
 
 ipc.on('start-call-lobby', (_event, info) => {

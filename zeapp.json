@@ -4,5 +4,7 @@
   "id": "zesignal",
   "bin": "zesignal",
   "icon": "build/icons/png/128x128.png",
-  "install": "utility/install.sh"
+  "install": "utility/install.sh",
+  "share": 1,
+  "events": 1
 }

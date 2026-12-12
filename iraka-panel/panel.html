@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: blob:; media-src data: blob:; font-src 'self'">
+<title>Iraka</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<aside id="side" hidden>
+  <div class="side-head">
+    <span class="brand"><span class="logo">ir</span><b>Iraka</b></span>
+    <button class="ghost" id="side-close" data-t-title="close">✕</button>
+  </div>
+  <button class="new" id="new"><span>＋</span> <span data-t="new"></span></button>
+  <ul id="threads"></ul>
+  <div class="langs" id="langs"></div>
+</aside>
+<div class="main">
+  <section class="panel empty" id="panel">
+    <header>
+      <button class="ghost" id="menu" data-t-title="threads">☰</button>
+      <div class="title"><b id="title">Iraka</b><span class="muted" id="viewing"></span></div>
+      <button class="ghost" id="close" data-t-title="close">✕</button>
+    </header>
+    <div class="banner" id="banner" hidden></div>
+    <div id="out">
+      <div class="hello" id="hello">
+        <div class="logo big">ir</div>
+        <h2 data-t="hello"></h2>
+        <p class="muted" data-t="intro"></p>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div class="composer">
+      <div id="files"></div>
+      <textarea id="input" rows="1"></textarea>
+      <div class="row">
+        <button class="ghost" id="attach" data-t-title="attach">📎</button>
+        <button class="ghost" id="mic" data-t-title="dictate">🎙</button>
+        <span class="muted hint" id="hint"></span>
+        <button class="send" id="send" data-t-title="send">➤</button>
+        <button class="send stop" id="stop" hidden data-t-title="stop">■</button>
+      </div>
+      <input type="file" id="file" multiple hidden>
+    </div>
+  </section>
+</div>
+<script src="vendor/marked.js"></script>
+<script src="vendor/purify.js"></script>
+<script src="i18n.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

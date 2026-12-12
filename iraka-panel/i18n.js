@@ -1,0 +1,43 @@
+// Iraka's words, in French, Malagasy and English.
+"use strict";
+window.IRAKA_I18N = {
+  fr: {
+    new: "Nouvelle discussion", threads: "Discussions", close: "Fermer", none: "Aucune discussion",
+    hello: "Bonjour, je suis Iraka", intro: "Je lis vos conversations Signal ici, sur votre machine, et vous aide à suivre et à répondre. Je n'envoie rien sans votre accord.",
+    chips: ["Résume cette conversation", "Qu'est-ce que j'ai manqué aujourd'hui ?", "Propose une réponse", "Qu'a-t-on convenu, et pour quand ?"],
+    placeholder: "Demandez à Iraka…", attach: "Joindre un fichier", dictate: "Dicter", send: "Envoyer", stop: "Arrêter",
+    viewing: "Ouverte : {t}", noview: "Aucune conversation ouverte",
+    absent: "ZeCortex ne tourne pas. Lancez-le (systemctl --user start zecortex) : le panneau réessaie tout seul.",
+    closed: "Lien avec ZeCortex perdu, nouvel essai…", connecting: "Connexion à ZeCortex…",
+    draftFor: "Brouillon pour {t}", draft: "Brouillon", insert: "Insérer dans Signal", copy: "Copier", copied: "Copié",
+    notInserted: "Ouvrez la conversation dans Signal, puis réessayez.", inserted: "Inséré",
+    listen: "Écouter", listening: "Écoute… cliquez pour arrêter", transcribing: "Transcription…", delete: "Supprimer",
+    attaching: "Envoi du fichier…", error: "Erreur : {e}", stopped: "Arrêté.", show: "Montrer le fichier",
+  },
+  mg: {
+    new: "Resaka vaovao", threads: "Resaka", close: "Hidio", none: "Tsy misy resaka",
+    hello: "Salama, izaho no Iraka", intro: "Mamaky ny resakao Signal eto amin'ny solosainao aho, ary manampy anao hanaraka sy hamaly. Tsy mandefa na inona na inona aho raha tsy ekenao.",
+    chips: ["Fintino ity resaka ity", "Inona no tsy hitako androany?", "Manolora valiny", "Inona no nifanarahana, ary rahoviana?"],
+    placeholder: "Anontanio Iraka…", attach: "Ampio rakitra", dictate: "Tenenina", send: "Alefaso", stop: "Ajanony",
+    viewing: "Misokatra : {t}", noview: "Tsy misy resaka misokatra",
+    absent: "Tsy mandeha ZeCortex. Alefaso (systemctl --user start zecortex) : manandrana irery indray ny tontonana.",
+    closed: "Tapaka ny rohy amin'ny ZeCortex, manandrana indray…", connecting: "Mifandray amin'ny ZeCortex…",
+    draftFor: "Drafitra ho an'i {t}", draft: "Drafitra", insert: "Ampidiro ao Signal", copy: "Adikao", copied: "Voadika",
+    notInserted: "Sokafy ao Signal ilay resaka, dia andramo indray.", inserted: "Tafiditra",
+    listen: "Henoy", listening: "Mihaino… tsindrio hampitsahatra", transcribing: "Soratana…", delete: "Fafao",
+    attaching: "Alefa ny rakitra…", error: "Hadisoana : {e}", stopped: "Najanona.", show: "Asehoy ny rakitra",
+  },
+  en: {
+    new: "New chat", threads: "Chats", close: "Close", none: "No chats yet",
+    hello: "Hello, I'm Iraka", intro: "I read your Signal conversations here, on your machine, and help you follow and answer them. I send nothing without your consent.",
+    chips: ["Summarise this conversation", "What did I miss today?", "Suggest a reply", "What did we agree, and by when?"],
+    placeholder: "Ask Iraka…", attach: "Attach a file", dictate: "Dictate", send: "Send", stop: "Stop",
+    viewing: "Open: {t}", noview: "No conversation open",
+    absent: "ZeCortex is not running. Start it (systemctl --user start zecortex): this panel retries by itself.",
+    closed: "Lost the link to ZeCortex, retrying…", connecting: "Connecting to ZeCortex…",
+    draftFor: "Draft for {t}", draft: "Draft", insert: "Insert in Signal", copy: "Copy", copied: "Copied",
+    notInserted: "Open the conversation in Signal, then try again.", inserted: "Inserted",
+    listen: "Listen", listening: "Listening… click to stop", transcribing: "Transcribing…", delete: "Delete",
+    attaching: "Sending the file…", error: "Error: {e}", stopped: "Stopped.", show: "Show the file",
+  },
+};

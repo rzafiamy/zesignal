@@ -1,0 +1,23 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./main-oADAMZw_.js","./plugin-DJjPGIAO.js","./plugin-dP5dzJwH.css","./main-BqmuNUr6.css"])))=>i.map(i=>d[i]);
+import{r as _,_ as S}from"./plugin-DJjPGIAO.js";const h="last 20 messages";function $({zesignal:i=globalThis.zesignal}={}){let r=null,s=null,n=null,c=!0;const l=[];let g=[];const f=e=>String(e??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]);function m(e){const t=String(e||"?").trim().split(/\s+/).filter(Boolean);return(t.length>1?t[0][0]+t[1][0]:(t[0]||"?").slice(0,2)).toUpperCase()}function v(e){const t=r.icon;e.innerHTML=`
+      <div class="sigcard" data-card>
+        <span class="sigcard__avatar" data-avatar>?</span>
+        <span class="sigcard__text"><span class="sigcard__title" data-title>No conversation open</span><span class="sigcard__sub" data-sub>Open a chat in Signal to talk about it</span></span>
+      </div>
+      <div class="sigchips" role="group" aria-label="Signal context to include">
+        <button type="button" class="sigchip" data-chat aria-pressed="true" title="Put the open conversation (${h}) in front of your message">${t("message",12)}<span>Chat</span></button>
+      </div>
+      <div class="sigdrafts" data-drafts></div>`;const a=o=>e.querySelector(o);s={card:a("[data-card]"),avatar:a("[data-avatar]"),title:a("[data-title]"),sub:a("[data-sub]"),chat:a("[data-chat]"),drafts:a("[data-drafts]")},s.chat.onclick=()=>{c=!c,d()},s.drafts.onclick=o=>b(o),d(),p()}function d(){s&&(s.card.classList.toggle("is-empty",!n),s.avatar.textContent=n?m(n.title):"?",s.title.textContent=n?n.title:"No conversation open",s.sub.textContent=n?`${n.type==="group"?"Group":"Chat"} · ${c?`${h} go with your message`:"not included"}`:"Open a chat in Signal to talk about it",s.chat.classList.toggle("on",c&&!!n),s.chat.disabled=!n,s.chat.setAttribute("aria-pressed",String(c)))}function p(){if(!s)return;const e=r.icon;s.drafts.innerHTML=l.map((t,a)=>`
+        <div class="sigdraft" data-i="${a}">
+          <div class="sigdraft__head">${e("pen",12)}<span>Draft reply${t.title?` · ${f(t.title)}`:""}</span></div>
+          <div class="sigdraft__text">${f(t.text)}</div>
+          <div class="sigdraft__row">
+            <button type="button" class="btn" data-act="dismiss">Dismiss</button>
+            <button type="button" class="btn" data-act="copy">${e("copy",13)} Copy</button>
+            <button type="button" class="btn primary" data-act="insert">Insert</button>
+          </div>
+        </div>`).join("")}async function b(e){const t=e.target.closest("[data-act]"),a=e.target.closest("[data-i]");if(!t||!a)return;const o=Number(a.dataset.i),u=l[o];if(u){if(t.dataset.act==="copy"){await navigator.clipboard.writeText(u.text),r.setNote?.("Draft copied.");return}if(t.dataset.act==="insert"){if(!await i.insert(u.text)){r.setNote?.("Open the conversation in Signal first, then Insert.",!0);return}r.setNote?.("Draft inserted in Signal's composer — review it and press Send there.")}l.splice(o,1),p()}}async function y({ask:e,status:t}){return!c||!n?null:(t?.("Reading the conversation"),{message:`<view app="ZeSignal">
+${await i.signal("observe",{})}
+</view>
+
+${e}`,parts:[{icon:"message",label:"Chat",ok:!0,detail:`${n.title} · ${h}`}]})}async function w(e,t){try{if(e==="draft_reply"){const a=String(t?.text??"").trim();return a?(l.unshift({text:a,title:n?.title||""}),p(),{ok:!0,result:"The draft is shown above the panel's composer, not yet in Signal: the person may insert it in Signal's composer and send it. Do not repeat the draft in your answer."}):{ok:!1,error:"'text' is empty"}}return{ok:!0,result:await i.signal(e,t||{})}}catch(a){return{ok:!1,error:String(a?.message??a).replace(/^Error invoking remote method '[^']+': (Error: )?/,"")}}}return{boot(e){r=e,i.tools().then(t=>{g=t}),i.view().then(t=>{n=t,d()}),i.on("zpanel:view",t=>{n=t,d()})},composer(e,t){r=r||t,v(e)},compose:y,session:()=>({clientTools:g,onClientTool:w}),deviceKind:()=>"panel",hints:()=>[{icon:"list",label:"Summarise this chat",detail:"The gist and what is still open",prompt:"Summarise this conversation: the gist, and anything still waiting on me."},{icon:"pen",label:"Draft a reply",detail:"You review it, you send it",prompt:"Draft a reply to the last message, in the tone of this conversation."},{icon:"search",label:"Find in my chats",detail:"Search every conversation",prompt:"Search my Signal conversations for "},{icon:"checklist",label:"What do I owe?",detail:"Questions and promises left open",prompt:"List the questions I have not answered and the things I promised in this conversation."}]}}_($());await S(()=>import("./main-oADAMZw_.js").then(i=>i.m),__vite__mapDeps([0,1,2,3]),import.meta.url);

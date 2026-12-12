@@ -281,6 +281,7 @@ import { safeSetTimeout } from '../util/timeout.std.ts';
 import { getTypingIndicatorSetting } from '../util/Settings.preload.ts';
 import { INITIAL_EXPIRE_TIMER_VERSION } from '../util/expirationTimer.std.ts';
 import { maybeNotify } from '../messages/maybeNotify.preload.ts';
+import { publishMessageSent } from '../zechat/ZenieBus.preload.ts';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
 import * as Message from '../types/Message2.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
@@ -4390,6 +4391,7 @@ export class ConversationModel {
       storyId,
       timestamp,
       extraReduxActions,
+      sentBy,
     }: {
       dontClearDraft?: boolean;
       isForwarding?: boolean;
@@ -4397,6 +4399,7 @@ export class ConversationModel {
       storyId?: string;
       timestamp?: number;
       extraReduxActions?: () => void;
+      sentBy?: string;
     } = {}
   ): Promise<MessageAttributesType | undefined> {
     if (this.isGroupV1AndDisabled()) {
@@ -4611,6 +4614,10 @@ export class ConversationModel {
     }
 
     await DataWriter.updateConversation(this.attributes);
+
+    if (!storyId) {
+      publishMessageSent(attributes, this, sentBy);
+    }
 
     return attributes;
   }

@@ -17,6 +17,10 @@ import { drop } from '../util/drop.std.ts';
 import type { ConversationModel } from '../models/conversations.preload.ts';
 import type { MessageModel } from '../models/messages.preload.ts';
 import { maybeNotify } from './maybeNotify.preload.ts';
+import {
+  publishMessageReceived,
+  publishMessageSent,
+} from '../zechat/ZenieBus.preload.ts';
 
 const log = createLogger('saveAndNotify');
 
@@ -49,6 +53,20 @@ export async function saveAndNotify(
     }
 
     drop(conversation.onNewMessage(message));
+
+    // zesignal: tell the session bus; timer and group changes are not messages.
+    const { attributes } = message;
+    if (
+      !isStory(attributes) &&
+      !attributes.flags &&
+      !attributes.groupV2Change
+    ) {
+      if (attributes.type === 'incoming') {
+        publishMessageReceived(attributes, conversation);
+      } else if (attributes.type === 'outgoing') {
+        publishMessageSent(attributes, conversation);
+      }
+    }
 
     drop(
       maybeNotify({

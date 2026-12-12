@@ -60,15 +60,10 @@ setup_toolchain() {
   fi
 }
 
-# The docked ZeChat panel (zechat-panel/): its own npm package, built to dist/.
+# Iraka's docked panel (iraka-panel/): static files, copied beside app.asar.
 build_panel() {
-  say "Building the ZeChat panel"
-  if [[ ! -d zechat-panel/node_modules ]] || [[ zechat-panel/package-lock.json -nt zechat-panel/node_modules/.package-lock.json ]]; then
-    (cd zechat-panel && n exec "$NODE_VERSION" npm ci --no-audit --no-fund)
-  fi
-  # zechat-client is proprietary and not in this repository: copied in here.
-  (cd zechat-panel && n exec "$NODE_VERSION" node scripts/sync-client.mjs)
-  (cd zechat-panel && n exec "$NODE_VERSION" npm run build --silent)
+  # Iraka's panel is static (HTML, CSS, JS, marked and DOMPurify vendored): nothing to build.
+  [[ -f iraka-panel/panel.html ]] || die "iraka-panel/panel.html missing"
 }
 
 # PATH is extended inside n's environment so its Node stays first.

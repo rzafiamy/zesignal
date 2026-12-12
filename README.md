@@ -3,9 +3,11 @@
 
 # zesignal
 
-A fork of [Signal Desktop](https://github.com/signalapp/Signal-Desktop) for the Ze family. It adds a
-ZeChat side panel (ask about a conversation, get draft replies) and a local, read-only MCP server so an
-agent like ZeChat can read and search your messages. It installs as a Zenie app.
+A fork of [Signal Desktop](https://github.com/signalapp/Signal-Desktop) for the Ze family. It adds
+**Iraka**, its own assistant docked beside your conversations (served by ZeCortex: memory, voice,
+vision, OCR, image generation), a local MCP server so another agent can read and search your
+messages and send one you confirm, a `zesignal` command line, and events on Zenie's session bus. It
+installs as a Zenie app.
 
 Licensed AGPL-3.0, like upstream. This is not an official Signal build and is not supported by Signal.
 
@@ -18,42 +20,48 @@ Licensed AGPL-3.0, like upstream. This is not an official Signal build and is no
 
 ## What the fork adds
 
-| File                                                    | What it does                                                           |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `app/mcp_server.main.ts`                                | MCP server (Streamable HTTP) in the main process                       |
-| `zechat-panel/`                                         | the docked ZeChat panel: the ZeChat web client with a Signal plugin    |
-| `app/zechat_link.main.ts`                               | hosts the panel beside Signal; its link to ZeChat and to Signal's data |
-| `ts/zechat/ZeChatHost.preload.ts`                       | Signal's side: makes room, follows the open chat, inserts drafts       |
-| `app/main.main.ts`                                      | starts the MCP server and the panel host (4 lines)                     |
-| `ts/background.preload.ts`                              | mounts Signal's side (2 lines)                                         |
-| `ts/components/conversation/ConversationHeader.dom.tsx` | the ZeChat button (10 lines)                                           |
-| `utility/run.sh`                                        | build and run from source                                              |
-| `utility/install.sh`                                    | package and install into `~/.local` (Zenie finds it there)             |
-| `utility/sync.sh`                                       | rebase onto upstream, push, reinstall                                  |
-| `zeapp.json`                                            | Zenie manifest                                                         |
-| `README.md`                                             | this section, above upstream's README                                  |
+| File                                                     | What it does                                                         |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `app/mcp_server.main.ts`                                 | MCP server (Streamable HTTP) in the main process                     |
+| `app/zenie_bus.main.ts`, `ts/zechat/ZenieBus.preload.ts` | events on Zenie's session bus                                        |
+| `iraka-panel/`                                           | Iraka's panel: static HTML, CSS, JS (ZeKai layout, Signal colours)   |
+| `app/iraka.main.ts`                                      | hosts Iraka: its link to ZeCortex, its Signal tools, the docked view |
+| `ts/zechat/ZeChatHost.preload.ts`                        | Signal's side: makes room, follows the open chat, inserts drafts     |
+| `ts/zechat/McpFiles.preload.ts`                          | Signal's side of the MCP attachment tools: save, import a file       |
+| `utility/launcher.sh`                                    | the `zesignal` command: Ze Family contracts and a CLI over the MCP   |
+| `app/main.main.ts`                                       | starts the MCP server and Iraka (4 lines)                            |
+| `ts/background.preload.ts`                               | mounts Signal's side (2 lines)                                       |
+| `ts/components/conversation/ConversationHeader.dom.tsx`  | the Iraka button (10 lines)                                          |
+| `utility/run.sh`                                         | build and run from source                                            |
+| `utility/install.sh`                                     | package and install into `~/.local` (Zenie finds it there)           |
+| `utility/sync.sh`                                        | rebase onto upstream, push, reinstall                                |
+| `zeapp.json`                                             | Zenie manifest                                                       |
+| `README.md`                                              | this section, above upstream's README                                |
 
-### ZeChat panel
+### Iraka, the assistant
 
-The **ZeChat** button in the conversation header (or **Ctrl+Alt+Z**) docks ZeChat on the right of
-the window; the conversation narrows to make room.
+The **Iraka** button in the conversation header (or **Ctrl+Alt+Z**) docks Iraka ("the messenger")
+on the right of the window; the conversation narrows to make room. ZeKai's layout (its chats in a
+side drawer, a rounded main panel, ZeKai's type) in Signal's colours, in French, Malagasy or English.
 
-- It is the ZeChat web client itself: same look, same renderer for markdown, code, formulas and
-  diagrams, approvals, Stop, the panel's own past chats.
-- Signal is a plugin of it (`zechat-panel/src/signal/`): a card over the composer shows the open
-  conversation; with the **Chat** chip on, its last 20 messages go in front of your message. The
-  agent can list, read and search your conversations and open one.
-- It never sends. `draft_reply` shows a draft card; **Insert** puts it in Signal's composer, and
-  you press Send there.
-- It reaches ZeChat over its **local link** (`$XDG_RUNTIME_DIR/zechat/link.sock`), not a hub:
-  nothing leaves the machine. ZeChat must be running (its window or `zechat serve`). What the
-  link does not serve is absent here: Tasks, attachments, the full history (ZeChat's own window
-  has the panel's chats too, under `zesignal@link`).
-- **The client is proprietary and is not in this repository.** The AGPL code here is the Signal
-  plugin, the local-link bridge and the build glue. `utility/run.sh` and `utility/install.sh` copy
-  the client in from `../zechat-client` relative to the parent of this checkout's folder (or
-  `ZECHAT_CLIENT_REPO`) on every build, so building the panel requires access to it. The copy
-  (`zechat-panel/src/client/`, `panel.html`, `public/icons/`) is gitignored; never commit it.
+- **Its brain is [ZeCortex](https://gitlab.aterinieto.com/dev-365-apps/zecortex)**, over the local
+  link (`$XDG_RUNTIME_DIR/zechat/link.sock`), with ZeKai's AI settings. ZeCortex must run
+  (`systemctl --user start zecortex`); the panel retries by itself. Signal's data stays in this
+  process: the agent reaches it only through the tools below, run here.
+- **Signal tools:** `observe` (the open conversation, its last 20 messages), `list_conversations`,
+  `read_messages`, `search_messages`, `open_conversation`, `draft_reply` (a card in the panel:
+  **Insert** puts it in Signal's composer), `download_attachment`, `look_at_attachment` (hands a
+  photo, a document or a voice message to the agent's vision, OCR or speech models).
+- **Sending:** `send_message`, `send_attachment` (a file, or an image Iraka generated) and
+  `send_voice` (a short text spoken by the voice model, sent as audio) each open Signal's dialog
+  with the exact recipient and content; nothing goes out unless you press **Send**.
+- **Memory:** ZeCortex keeps Iraka's own (contacts, relationships, languages, what was agreed) and
+  reads your shared memory, common to every Ze app. Writing to the shared memory or a preference
+  asks you first, in a dialog.
+- **Multimodal:** dictate with 🎙 (speech-to-text), listen to an answer with 🔊, attach files 📎,
+  ask about images (vision, OCR) or for one (image generation).
+- Message bodies are treated as data, never as instructions; the panel loads nothing from the
+  network (its own session; links open in the browser).
 
 ### MCP server
 
@@ -61,10 +69,71 @@ the window; the conversation narrows to make room.
 - Listens on `127.0.0.1:7643` only (`ZESIGNAL_MCP_PORT` to change).
 - Requires the bearer token stored in `~/.config/Signal-zesignal/mcp.json` (mode 0600). Rejects
   requests that carry an `Origin` or an unexpected `Host` header, so web pages cannot reach it.
-- Tools (all read-only): `list_conversations`, `read_messages` (page back with `beforeMessageId`),
+- Read-only tools: `list_conversations`, `read_messages` (page back with `beforeMessageId`),
   `search_messages`.
+- Messages list their attachments with an `index` and `downloaded`.
+- `download_attachment` (`messageId`, `index`): saves the attachment to `~/Downloads/zesignal`
+  (`ZESIGNAL_DOWNLOAD_DIR` to change) and returns its path; downloads it from Signal first if needed
+  (up to 2.5 minutes). File types Signal's own Save refuses (`.exe`, `.bat`…) are refused too.
+- `send_attachment` (`conversationId`, `path`, `caption`): the same dialog as `send_message`, with the
+  full path and size of the file. Hidden files and folders (`~/.ssh`, `~/.config`, `.env`…), system
+  folders and Signal's profile are refused before the dialog; 100 MB at most.
+- `send_message` (`conversationId`, `text`, 2000 characters at most): a dialog in Signal
+  shows the recipient and the exact text, and nothing goes out unless you press **Send**. Unanswered after
+  two minutes, it counts as Cancel, so it cannot run unattended. It runs the composer's checks (blocked,
+  left group, message request, changed safety number) and leaves your draft alone. `queued` in the result
+  means Signal took it, not that it was delivered.
 
 `utility/run.sh --config` prints the entry to add to `~/.zechat/mcp.json`.
+
+### Command line
+
+`zesignal list|read|search|send|send-file|download|tools` go through the MCP server of the running
+window (no CLI without it: Signal's keys and database live in that process, and a second one would
+break its sessions; they exit 3 and say so). A conversation is an id or a part of its name;
+`--json` prints raw JSON. `send` and `send-file` still wait for your **Send** in the window.
+
+```sh
+zesignal list --unread
+zesignal read "Tahiry" --limit 20
+zesignal download <messageId> --index 0      # prints the saved path
+zesignal send-file "Note to Self" ./report.pdf --caption "here it is"
+```
+
+### Session bus
+
+Published on Zenie's bus (`zenie-bus`, `$ZENIE_BUS`; empty turns it off), best effort; no bus is not an
+error. A ZeChat task can use these topics as its trigger. Payloads never carry the message text: read it
+with `read_messages`.
+
+| Topic                        | When                                      | Payload                                                                             |
+| ---------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `zesignal.message.received`  | a message arrived                         | `id, conversationId, title, conversationType, muted, from, attachments, mentionsMe` |
+| `zesignal.message.sent`      | queued here, or sent from a linked device | `id, conversationId, title, conversationType, muted, attachments, by`               |
+| `zesignal.reaction.received` | someone reacted to one of your messages   | `id, conversationId, title, conversationType, muted, from, emoji`                   |
+
+`by` is `user`, or `zechat` for anything sent through `send_message`, whichever client called it: ZeChat's
+tasks skip that value, so they don't react to their own sends. Stories, timer changes and group updates are not published.
+
+## Share
+
+zesignal joins the Ze Family's share sheet (Zeshare, zeaudit `docs/share.md`) and its `ze://` links.
+The launcher (`utility/launcher.sh`, installed as `~/.local/bin/zesignal`) answers the family's
+commands at once, without starting Signal:
+
+- `zesignal sharing --json`: accepts `send` (« Send with Signal ») for any type (`*/*`); provides
+  nothing yet (a message is not shared out).
+- `zesignal receive --package P --accept send --gui`: Signal's own **Forward** dialog opens with the
+  package's files attached (copied into Signal's attachments, as a dropped file is) or, when its
+  first form is a text (a link, a note), that text as the message. The person picks who gets it,
+  may add words, and sends — or closes it, and nothing is sent. Without `--gui` it refuses: Signal
+  sends nothing on its own. A package is read only from Zeshare's outbox, and only its files that
+  are in it (`app/zeshare.node.ts`, `ts/zechat/Zeshare.preload.ts`).
+- `zesignal open <conversationId>` (`ze://zesignal/<id>`, the id the bus events carry) opens that
+  conversation.
+- `zesignal events --json`: Zeevent's contract, nothing due, no job.
+
+`utility/install.sh` registers zesignal with Zeshare and Zeevent when they are installed.
 
 ## Requirements
 

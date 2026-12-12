@@ -404,14 +404,14 @@ export const ConversationHeader = memo(function ConversationHeader({
                 label={i18n('icu:search')}
                 variant="implied-secondary"
               />
-              {/* zesignal: the docked ZeChat panel (ts/zechat/) */}
+              {/* zesignal: Iraka, the docked assistant (app/iraka.main.ts) */}
               <AxoIconButton.Root
                 symbol="message-thread"
                 size="md"
                 onClick={() =>
                   window.dispatchEvent(new Event('zesignal:toggle-zechat'))
                 }
-                label="ZeChat"
+                label="Iraka"
                 variant="implied-secondary"
               />
 

@@ -1,0 +1,74 @@
+/* The desktop renderer's design tokens, on this client's palette.
+   src/lib/zechat/render.css is the desktop's own stylesheet for replies (cards,
+   tables, code, lightboxes), extracted by `npm run update:lib`; it reads the
+   zesdk token names below. Each one is mapped onto the client palette, so both
+   themes follow `data-theme` / `prefers-color-scheme` with no second copy.
+   tests/render-css.test.js fails when the extracted rules read a token this
+   file does not define. */
+:root {
+  --brand: var(--accent);
+  --brand-hover: color-mix(in srgb, var(--accent) 82%, white);
+  --brand-pressed: color-mix(in srgb, var(--accent) 80%, black);
+  --brand-text: var(--accent);
+  --brand-tint: var(--violet-soft);
+  --brand-tint-hover: color-mix(in srgb, var(--violet-soft) 75%, var(--accent));
+  --bg-canvas: var(--bg);
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--subtle);
+  --border: var(--line);
+  --stroke: var(--line);
+  --stroke-strong: var(--line-strong);
+  --text: var(--fg);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --text-disabled: var(--faint);
+  --text-on-brand: light-dark(#ffffff, #18181e);
+  --danger: var(--err);
+  --danger-bg: var(--coral-soft);
+  --ok-bg: var(--mint-soft);
+  --overlay: light-dark(rgba(35, 29, 53, .45), rgba(8, 8, 12, .72));
+  --shadow-3: var(--shadow-2);
+  --radius-full: var(--r-full);
+  --transition-fast: .12s cubic-bezier(.33, 0, .67, 1);
+  --transition-normal: .2s cubic-bezier(.33, 0, .67, 1);
+  --font-display: var(--font);
+  --zc-heading-weight: 750;
+  --zc-coral: var(--coral);
+  --zc-sun: var(--sun);
+  --zc-code-bg: var(--subtle);
+  --zc-code-text: var(--fg);
+  --zc-inline-code-bg: var(--pink-soft);
+  --zc-inline-code-border: transparent;
+  --zc-inline-code-text: var(--fg);
+  --zc-user-text: var(--fg);
+}
+
+/* Tailwind's preflight strips what the desktop takes from the browser. */
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose strong { font-weight: 700; }
+.prose em { font-style: italic; }
+.prose img, .prose svg { display: inline; }
+.prose .zc-card img, .prose figure img { display: block; }
+
+/* A user message is rendered like a reply now (markdown, not raw text); the
+   bubble keeps its own tint. */
+.msg.user .bubble.prose { white-space: normal; }
+.msg.user .bubble.prose pre { text-align: left; }
+
+/* A long user message folds (the desktop's rule: 1 200 characters or 220 px),
+   with "View more" to open it. */
+.msg.user .bubble-frame { position: relative; max-width: 100%; }
+.msg.user.is-collapsible:not(.is-expanded) .bubble-frame { max-height: 220px; overflow: hidden; border-radius: var(--r-l); }
+.msg.user.is-collapsible:not(.is-expanded) .bubble-frame::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 64px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--violet-soft) 92%, var(--bg)) 88%);
+}
+.msg__more { align-self: flex-end; margin-top: 2px; padding: 2px 10px; border: 0; background: transparent; color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; }
+.msg__more:hover { text-decoration: underline; }
+.msg:not(.is-collapsible) .msg__more { display: none; }
+
+/* A library file in a reply: tapping it downloads it through the hub. */
+.zc-artifact-chip { cursor: pointer; }
+.zc-artifact-chip.is-loading { opacity: .6; cursor: progress; }
+.zc-artifact-chip.has-error { text-decoration: line-through; }

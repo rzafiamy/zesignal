@@ -48,6 +48,7 @@ import {
   conversationQueueJobEnum,
 } from '../jobs/conversationJobQueue.preload.ts';
 import { maybeNotify } from '../messages/maybeNotify.preload.ts';
+import { publishReactionReceived } from '../zechat/ZenieBus.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
 import type { Emoji } from '../axo/emoji.std.ts';
 import { isValidSenderAciForConversation } from './helpers/isValidSenderAciForConversation.preload.ts';
@@ -531,6 +532,7 @@ export async function handleReaction(
         message.set({ reactions });
 
         if (isOutgoing(message.attributes) && isFromSomeoneElse) {
+          publishReactionReceived(message.attributes, conversation, reaction);
           drop(
             maybeNotify({
               kind: 'reaction',

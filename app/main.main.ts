@@ -103,7 +103,9 @@ import * as ephemeralConfig from './ephemeral_config.main.ts';
 import * as mainProcessLogging from '../ts/logging/main_process_logging.main.ts';
 import { MainSQL } from '../ts/sql/main.main.ts';
 import { startMcpServer } from './mcp_server.main.ts';
-import { startZeChatLink } from './zechat_link.main.ts';
+import { startZenieBus } from './zenie_bus.main.ts';
+import { startIraka } from './iraka.main.ts';
+import { handleZeArgs } from './zeshare.node.ts';
 import * as sqlChannels from './sql_channel.main.ts';
 import * as windowState from './window_state.std.ts';
 import type { CreateTemplateOptionsType } from './menu.std.ts';
@@ -285,6 +287,8 @@ if (!gotLock) {
     if (route != null) {
       handleSignalRoute(route);
     }
+    // zesignal: a Zeshare package or a ze:// link (app/zeshare.main.ts).
+    handleZeArgs(argv, getMainWindow, log);
     return true;
   });
 
@@ -1249,6 +1253,9 @@ async function readyForUpdates() {
 
   // Discard value even if we don't handle a saved URL.
   macInitialOpenUrlRoute = undefined;
+
+  // zesignal: started for a Zeshare package or a ze:// link.
+  handleZeArgs(process.argv, getMainWindow, log);
 
   // Second, start checking for app updates
   try {
@@ -2472,8 +2479,9 @@ app.on('ready', async () => {
     return;
   }
 
-  startMcpServer({ sql, userDataPath });
-  startZeChatLink({ sql, getMainWindow });
+  startZenieBus();
+  startMcpServer({ sql, userDataPath, getMainWindow });
+  startIraka({ sql, userDataPath, getMainWindow });
 
   try {
     const IDB_KEY = 'indexeddb-delete-needed';
