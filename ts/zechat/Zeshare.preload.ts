@@ -22,8 +22,37 @@ import { processAttachment } from '../util/processAttachment.preload.ts';
 import { promoteDraftAttachment } from '../util/promoteDraftAttachment.preload.ts';
 import { deleteDraftAttachment } from '../util/deleteDraftAttachment.preload.ts';
 import { ToastType } from '../types/Toast.dom.tsx';
+import { stringToMIMEType } from '../types/MIME.std.ts';
+import {
+  isImageTypeSupported,
+  isVideoTypeSupported,
+} from '../util/GoogleChrome.std.ts';
 
 const log = createLogger('zeshare');
+
+/**
+ * The files Signal can put in one message, by the composer's own rule
+ * (composer.preload.ts, preProcessAttachment): several images and videos, or
+ * else a single file of another kind (an audio, a document). A message that
+ * breaks it (an audio with its transcripts, as ZeRecorder shares) leaves
+ * Desktop and is acknowledged by the phone, which then shows nothing.
+ * So a package whose first file is not an image or a video sends that file
+ * alone; otherwise it sends its images and videos and leaves the rest.
+ */
+export function sendable<T extends { type: string }>(
+  files: ReadonlyArray<T>
+): { kept: Array<T>; left: number } {
+  const multi = (f: T) => {
+    const t = stringToMIMEType(f.type);
+    return isImageTypeSupported(t) || isVideoTypeSupported(t);
+  };
+  const [first] = files;
+  if (first === undefined) {
+    return { kept: [], left: 0 };
+  }
+  const kept = multi(first) ? files.filter(multi) : [first];
+  return { kept, left: files.length - kept.length };
+}
 
 export type SharePackage = {
   from: string;
@@ -77,8 +106,15 @@ export async function receiveShare(pkg: SharePackage): Promise<void> {
   }
   window.IPC.showWindow();
   try {
+    const { kept, left } = sendable(pkg.files);
+    if (left) {
+      log.info(
+        `from ${pkg.from || '?'}: ${left} file(s) left out, as Signal sends ` +
+          'several files in one message only when all are images or videos'
+      );
+    }
     const attachments: Array<AttachmentType> = [];
-    for (const f of pkg.files) {
+    for (const f of kept) {
       // eslint-disable-next-line no-await-in-loop
       const a = await attach(f);
       if (a) {
